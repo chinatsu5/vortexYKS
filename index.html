@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VortexYKS Ultimate - TYT & AYT Takibi</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --vortex-bg: #030712;
+            --vortex-card: #0f172a;
+            --vortex-accent: #06b6d4;
+            --vortex-purple: #8b5cf6;
+            --vortex-border: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--vortex-bg);
+            color: #f8fafc;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(6, 182, 212, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(139, 92, 246, 0.08) 0%, transparent 50%);
+        }
+
+        /* Akıcı Geçişler (Transitions) */
+        button, a, input, select, .nav-link, .tab-btn, .filter-btn, .vortex-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .vortex-card {
+            background: linear-gradient(145deg, #0f172a, #1e293b);
+            border: 1px solid var(--vortex-border);
+            border-radius: 1rem;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        .vortex-card:hover {
+            border-color: rgba(6, 182, 212, 0.3);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+        }
+
+        .vortex-gradient-text {
+            background: linear-gradient(90deg, #06b6d4, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .vortex-btn-primary {
+            background: linear-gradient(90deg, #06b6d4, #0891b2);
+        }
+
+        .vortex-btn-primary:hover {
+            filter: brightness(1.2);
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.4);
+            transform: scale(1.02);
+        }
+
+        .nav-link { color: #64748b; }
+        .nav-link:hover { color: #94a3b8; }
+        .nav-link.active {
+            color: #06b6d4;
+            background: rgba(6, 182, 212, 0.1);
+            border-radius: 0.75rem;
+        }
+
+        .tab-btn.active {
+            background: #06b6d4;
+            color: #030712;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+        }
+
+        .filter-btn-active { opacity: 1; transform: scale(1.05); }
+        .filter-btn-inactive { opacity: 0.3; filter: grayscale(1); transform: scale(0.95); }
+
+        .trend-up { color: #22c55e; }
+        .trend-down { color: #ef4444; }
+
+        input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+    </style>
+</head>
+<body class="pb-24">
+
+    <!-- Header -->
+    <header class="max-w-7xl mx-auto px-6 py-8 flex justify-between items-center">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 to-violet-600 p-[2px]">
+                <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center font-black text-2xl text-cyan-400">V</div>
+            </div>
+            <div>
+                <h1 class="text-2xl font-extrabold tracking-tighter uppercase leading-none">Vortex<span class="vortex-gradient-text">YKS</span></h1>
+                <p class="text-[10px] text-slate-500 font-bold tracking-[0.2em] uppercase mt-1">Stratejik Takip</p>
+            </div>
+        </div>
+        
+        <div class="flex gap-6 items-center">
+            <div class="hidden md:flex flex-col items-end">
+                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">YKS 2026 Geri Sayım</span>
+                <span class="text-xl font-black text-slate-200" id="days-left">-- GÜN</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 bg-slate-900/80 backdrop-blur-xl border border-white/10 rounded-2xl p-2 flex items-center gap-2 shadow-2xl min-w-[320px]">
+        <button onclick="switchPage('home')" id="nav-home" class="nav-link active flex-1 py-3 px-4 flex flex-col items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+            <span class="text-[9px] font-extrabold uppercase tracking-widest">Dashboard</span>
+        </button>
+        <button onclick="switchPage('exams')" id="nav-exams" class="nav-link flex-1 py-3 px-4 flex flex-col items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+            <span class="text-[9px] font-extrabold uppercase tracking-widest">Deneme</span>
+        </button>
+        <button onclick="switchPage('goal')" id="nav-goal" class="nav-link flex-1 py-3 px-4 flex flex-col items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+            <span class="text-[9px] font-extrabold uppercase tracking-widest">Hedef</span>
+        </button>
+    </nav>
+
+    <!-- Main -->
+    <main class="max-w-7xl mx-auto px-6">
+        
+        <!-- DASHBOARD -->
+        <div id="page-home" class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <!-- Net Status Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="vortex-card p-6 flex justify-between items-center">
+                    <div>
+                        <p class="text-[10px] font-black text-cyan-500 uppercase tracking-widest mb-1">Güncel TYT Ortalaması</p>
+                        <h2 class="text-5xl font-black" id="dash-tyt-avg">0.00</h2>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase">Son Değişim</p>
+                        <div id="tyt-trend" class="text-xl font-black">--</div>
+                    </div>
+                </div>
+                <div class="vortex-card p-6 flex justify-between items-center">
+                    <div>
+                        <p class="text-[10px] font-black text-violet-500 uppercase tracking-widest mb-1">Güncel AYT Ortalaması</p>
+                        <h2 class="text-5xl font-black" id="dash-ayt-avg">0.00</h2>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase">Son Değişim</p>
+                        <div id="ayt-trend" class="text-xl font-black">--</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Display Area -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 vortex-card p-8">
+                    <div class="flex flex-wrap justify-between items-center gap-4 mb-8">
+                        <div class="bg-slate-950 p-1 rounded-xl flex gap-1 border border-white/5">
+                            <button onclick="setChartType('TYT')" id="chart-tab-tyt" class="tab-btn active px-6 py-2 rounded-lg text-xs font-bold uppercase tracking-widest">TYT Grafik</button>
+                            <button onclick="setChartType('AYT')" id="chart-tab-ayt" class="tab-btn px-6 py-2 rounded-lg text-xs font-bold uppercase tracking-widest text-slate-400">AYT Grafik</button>
+                        </div>
+                        <div id="filter-container" class="flex flex-wrap gap-2"></div>
+                    </div>
+                    <div class="h-[400px]">
+                        <canvas id="mainChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="vortex-card p-8">
+                        <h3 class="text-xs font-black uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-cyan-500"></span> Akıllı Analiz Raporu
+                        </h3>
+                        <div id="smart-analysis" class="space-y-4"></div>
+                    </div>
+                    <div class="vortex-card p-8">
+                        <h3 class="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">Konu Bazlı Performans</h3>
+                        <div class="h-[220px]">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXAMS -->
+        <div id="page-exams" class="hidden animate-in fade-in slide-in-from-bottom-4 duration-500 pb-12">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-4">
+                    <div class="vortex-card p-8 sticky top-8">
+                        <h3 class="text-xl font-black mb-6">YENİ DENEME GİRİŞİ</h3>
+                        <form id="exam-form" class="space-y-5">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="space-y-1">
+                                    <label class="text-[10px] font-bold text-slate-500 uppercase ml-1">Sınav Türü</label>
+                                    <select id="exam-type-toggle" onchange="toggleFormFields()" class="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-3 text-sm font-bold text-cyan-400 outline-none">
+                                        <option value="TYT">TYT</option>
+                                        <option value="AYT">AYT</option>
+                                    </select>
+                                </div>
+                                <div class="space-y-1">
+                                    <label class="text-[10px] font-bold text-slate-500 uppercase ml-1">Tarih</label>
+                                    <input type="date" id="ex-date" required class="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-3 text-sm font-bold text-slate-200 outline-none">
+                                </div>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-[10px] font-bold text-slate-500 uppercase ml-1">Deneme Yayın/Adı</label>
+                                <input type="text" id="ex-name" required placeholder="Örn: 3D Türkiye Geneli" class="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-3 text-sm font-medium outline-none">
+                            </div>
+                            <div id="form-fields-container" class="grid grid-cols-2 gap-4"></div>
+                            <button type="submit" class="vortex-btn-primary w-full py-4 rounded-xl font-black text-slate-950 uppercase tracking-widest text-xs shadow-xl mt-4">KAYDI TAMAMLA</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="lg:col-span-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-black">DENEME GEÇMİŞİ</h3>
+                        <div class="bg-slate-950 p-1 rounded-xl flex gap-1 border border-white/5">
+                            <button onclick="setListFilter('ALL')" id="list-filter-all" class="text-[10px] font-extrabold px-4 py-1.5 rounded-lg bg-cyan-500 text-slate-950 uppercase">TÜMÜ</button>
+                            <button onclick="setListFilter('TYT')" id="list-filter-tyt" class="text-[10px] font-extrabold px-4 py-1.5 rounded-lg text-slate-400 uppercase">TYT</button>
+                            <button onclick="setListFilter('AYT')" id="list-filter-ayt" class="text-[10px] font-extrabold px-4 py-1.5 rounded-lg text-slate-400 uppercase">AYT</button>
+                        </div>
+                    </div>
+                    <div id="exam-list" class="space-y-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GOAL -->
+        <div id="page-goal" class="hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 py-12 text-center">
+                <div class="vortex-card p-10 border-t-4 border-cyan-500">
+                    <h3 class="text-2xl font-black mb-1">TYT HEDEFİ</h3>
+                    <p class="text-slate-500 text-[10px] font-bold mb-8 uppercase tracking-widest">Beklenen Net Sayısı</p>
+                    <input type="number" id="target-tyt-input" class="w-full bg-slate-950 border-2 border-white/5 rounded-2xl py-6 text-5xl font-black text-center text-cyan-400 outline-none mb-8">
+                    <button onclick="saveGoals()" class="vortex-btn-primary w-full py-4 rounded-xl font-black text-slate-950 text-xs tracking-widest">GÜNCELLE</button>
+                </div>
+                <div class="vortex-card p-10 border-t-4 border-violet-500">
+                    <h3 class="text-2xl font-black mb-1">AYT HEDEFİ</h3>
+                    <p class="text-slate-500 text-[10px] font-bold mb-8 uppercase tracking-widest">Beklenen Net Sayısı</p>
+                    <input type="number" id="target-ayt-input" class="w-full bg-slate-950 border-2 border-white/5 rounded-2xl py-6 text-5xl font-black text-center text-violet-400 outline-none mb-8">
+                    <button onclick="saveGoals('AYT')" class="bg-violet-600 hover:bg-violet-500 w-full py-4 rounded-xl font-black text-white text-xs tracking-widest transition-all">GÜNCELLE</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- Core Data ---
+        let exams = JSON.parse(localStorage.getItem('vortex_ultimate_data')) || [];
+        let goals = JSON.parse(localStorage.getItem('vortex_ultimate_goals')) || { tyt: 100, ayt: 70 };
+        
+        let currentChartType = 'TYT';
+        let currentListFilter = 'ALL';
+        
+        const config = {
+            TYT: [
+                { id: 'tur', name: 'Türkçe', color: '#22d3ee', max: 40 },
+                { id: 'mat', name: 'Matematik', color: '#818cf8', max: 40 },
+                { id: 'sos', name: 'Sosyal', color: '#fbbf24', max: 20 },
+                { id: 'fen', name: 'Fen', color: '#34d399', max: 20 }
+            ],
+            AYT: [
+                { id: 'mat', name: 'Matematik', color: '#a78bfa', max: 40 },
+                { id: 'fiz', name: 'Fizik', color: '#f472b6', max: 14 },
+                { id: 'kim', name: 'Kimya', color: '#2dd4bf', max: 13 },
+                { id: 'biy', name: 'Biyoloji', color: '#a3e635', max: 13 }
+            ]
+        };
+
+        let activeFilters = { 
+            TYT: { tur: true, mat: true, sos: true, fen: true },
+            AYT: { mat: true, fiz: true, kim: true, biy: true }
+        };
+
+        let mainChart = null;
+        let radarChart = null;
+
+        // --- Navigation ---
+        function switchPage(pageId) {
+            document.querySelectorAll('main > div').forEach(d => d.classList.add('hidden'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(`page-${pageId}`).classList.remove('hidden');
+            document.getElementById(`nav-${pageId}`).classList.add('active');
+
+            if(pageId === 'home') {
+                updateDashboard();
+                renderFilters();
+                initCharts();
+            } else if(pageId === 'exams') {
+                toggleFormFields();
+                renderExamList();
+                document.getElementById('ex-date').value = new Date().toISOString().split('T')[0];
+            } else if(pageId === 'goal') {
+                document.getElementById('target-tyt-input').value = goals.tyt;
+                document.getElementById('target-ayt-input').value = goals.ayt;
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- Logic ---
+        function toggleFormFields() {
+            const type = document.getElementById('exam-type-toggle').value;
+            const container = document.getElementById('form-fields-container');
+            container.innerHTML = config[type].map(s => `
+                <div class="space-y-1">
+                    <label class="text-[9px] font-black text-slate-500 uppercase ml-1">${s.name}</label>
+                    <input type="number" step="0.25" min="0" max="${s.max}" id="inp-${s.id}" required placeholder="0.00" 
+                           class="w-full bg-slate-950 border border-white/5 rounded-xl px-4 py-3 outline-none focus:border-cyan-500 text-xs font-bold text-slate-200">
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('exam-form').onsubmit = (e) => {
+            e.preventDefault();
+            const type = document.getElementById('exam-type-toggle').value;
+            const entry = {
+                id: Date.now(),
+                type: type,
+                name: document.getElementById('ex-name').value,
+                date: new Date(document.getElementById('ex-date').value).toLocaleDateString('tr-TR'),
+                rawDate: document.getElementById('ex-date').value,
+                scores: {},
+                total: 0
+            };
+
+            config[type].forEach(s => {
+                const val = parseFloat(document.getElementById(`inp-${s.id}`).value) || 0;
+                entry.scores[s.id] = val;
+                entry.total += val;
+            });
+
+            exams.push(entry);
+            exams.sort((a, b) => new Date(a.rawDate) - new Date(b.rawDate));
+            localStorage.setItem('vortex_ultimate_data', JSON.stringify(exams));
+            e.target.reset();
+            switchPage('home');
+        };
+
+        function updateDashboard() {
+            const getStats = (type) => {
+                const filtered = exams.filter(e => e.type === type);
+                const avg = filtered.length ? filtered.reduce((a,b) => a + b.total, 0) / filtered.length : 0;
+                
+                let trend = 0;
+                if(filtered.length >= 2) {
+                    trend = filtered[filtered.length - 1].total - filtered[filtered.length - 2].total;
+                }
+                return { avg, trend };
+            };
+
+            const tyt = getStats('TYT');
+            const ayt = getStats('AYT');
+
+            document.getElementById('dash-tyt-avg').innerText = tyt.avg.toFixed(2);
+            document.getElementById('dash-ayt-avg').innerText = ayt.avg.toFixed(2);
+
+            const renderTrend = (id, val) => {
+                const el = document.getElementById(id);
+                if(val === 0) { el.innerText = "--"; el.className = "text-xl font-black text-slate-500"; }
+                else {
+                    const icon = val > 0 ? "↑" : "↓";
+                    el.innerText = `${icon} ${Math.abs(val).toFixed(2)}`;
+                    el.className = `text-xl font-black ${val > 0 ? 'trend-up' : 'trend-down'}`;
+                }
+            };
+
+            renderTrend('tyt-trend', tyt.trend);
+            renderTrend('ayt-trend', ayt.trend);
+            
+            updateAnalysis();
+        }
+
+        function setChartType(type) {
+            currentChartType = type;
+            document.getElementById('chart-tab-tyt').className = `tab-btn px-6 py-2 rounded-lg text-xs font-bold uppercase tracking-widest ${type === 'TYT' ? 'active' : 'text-slate-400'}`;
+            document.getElementById('chart-tab-ayt').className = `tab-btn px-6 py-2 rounded-lg text-xs font-bold uppercase tracking-widest ${type === 'AYT' ? 'active' : 'text-slate-400'}`;
+            renderFilters();
+            updateMainChart();
+            updateRadarChart();
+        }
+
+        function renderFilters() {
+            const container = document.getElementById('filter-container');
+            container.innerHTML = config[currentChartType].map(s => {
+                const isActive = activeFilters[currentChartType][s.id];
+                return `
+                    <button onclick="toggleFilter('${s.id}')" 
+                            class="px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-tighter border ${isActive ? 'filter-btn-active' : 'filter-btn-inactive'}"
+                            style="color: ${s.color}; border-color: ${isActive ? s.color + '44' : 'transparent'}">
+                        ${s.name}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleFilter(id) {
+            activeFilters[currentChartType][id] = !activeFilters[currentChartType][id];
+            renderFilters();
+            updateMainChart();
+        }
+
+        function initCharts() {
+            Chart.defaults.color = '#94a3b8';
+            if(mainChart) mainChart.destroy();
+            mainChart = new Chart(document.getElementById('mainChart').getContext('2d'), {
+                type: 'line',
+                data: { labels: [], datasets: [] },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.03)' } }, x: { grid: { display: false } } }
+                }
+            });
+
+            if(radarChart) radarChart.destroy();
+            radarChart = new Chart(document.getElementById('radarChart').getContext('2d'), {
+                type: 'radar',
+                data: { labels: [], datasets: [{ data: [], borderColor: '#06b6d4', backgroundColor: 'rgba(6,182,212,0.1)', borderWidth: 3 }] },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: 'rgba(255,255,255,0.05)' } } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+            updateMainChart();
+            updateRadarChart();
+        }
+
+        function updateMainChart() {
+            const filteredExams = exams.filter(e => e.type === currentChartType);
+            mainChart.data.labels = filteredExams.map(e => e.name);
+            mainChart.data.datasets = config[currentChartType].map(s => ({
+                label: s.name,
+                data: filteredExams.map(e => e.scores[s.id]),
+                borderColor: s.color,
+                hidden: !activeFilters[currentChartType][s.id],
+                tension: 0.4,
+                pointRadius: 4
+            }));
+            mainChart.update();
+        }
+
+        function updateRadarChart() {
+            const filteredExams = exams.filter(e => e.type === currentChartType);
+            if(!filteredExams.length) return;
+            const last = filteredExams[filteredExams.length - 1];
+            radarChart.data.labels = config[currentChartType].map(s => s.name.toUpperCase());
+            radarChart.data.datasets[0].data = config[currentChartType].map(s => (last.scores[s.id] / s.max) * 100);
+            radarChart.update();
+        }
+
+        function setListFilter(f) {
+            currentListFilter = f;
+            ['all', 'tyt', 'ayt'].forEach(i => {
+                const btn = document.getElementById(`list-filter-${i}`);
+                btn.className = (i === f.toLowerCase()) ? "text-[10px] font-extrabold px-4 py-1.5 rounded-lg bg-cyan-500 text-slate-950 uppercase shadow-lg shadow-cyan-500/20" : "text-[10px] font-extrabold px-4 py-1.5 rounded-lg text-slate-400 uppercase hover:text-white";
+            });
+            renderExamList();
+        }
+
+        function renderExamList() {
+            const list = document.getElementById('exam-list');
+            const filtered = exams.filter(e => currentListFilter === 'ALL' || e.type === currentListFilter);
+            if(!filtered.length) {
+                list.innerHTML = `<div class="vortex-card p-12 text-center text-slate-500 text-xs font-bold uppercase">Kayıt Bulunamadı</div>`;
+                return;
+            }
+            list.innerHTML = [...filtered].reverse().map(e => `
+                <div class="vortex-card p-5 flex justify-between items-center border-l-4 ${e.type === 'TYT' ? 'border-cyan-500' : 'border-violet-500'}">
+                    <div class="flex items-center gap-4">
+                        <div class="text-[10px] font-black px-2 py-1 rounded-md ${e.type === 'TYT' ? 'bg-cyan-500/10 text-cyan-500' : 'bg-violet-500/10 text-violet-500'}">${e.type}</div>
+                        <div>
+                            <h4 class="font-extrabold text-sm">${e.name}</h4>
+                            <p class="text-[10px] text-slate-500 font-bold uppercase">${e.date} • ${e.total.toFixed(2)} NET</p>
+                        </div>
+                    </div>
+                    <button onclick="deleteExam(${e.id})" class="p-2 text-slate-600 hover:text-red-500 transition-all"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-4v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button>
+                </div>
+            `).join('');
+        }
+
+        function deleteExam(id) {
+            exams = exams.filter(e => e.id !== id);
+            localStorage.setItem('vortex_ultimate_data', JSON.stringify(exams));
+            renderExamList();
+            updateDashboard();
+        }
+
+        function saveGoals() {
+            goals.tyt = parseFloat(document.getElementById('target-tyt-input').value) || 0;
+            goals.ayt = parseFloat(document.getElementById('target-ayt-input').value) || 0;
+            localStorage.setItem('vortex_ultimate_goals', JSON.stringify(goals));
+            updateDashboard();
+        }
+
+        function updateAnalysis() {
+            const div = document.getElementById('smart-analysis');
+            const typeExams = exams.filter(e => e.type === currentChartType);
+            if(typeExams.length < 1) { div.innerHTML = `<p class="text-xs text-slate-500 italic">Analiz için en az 1 deneme gereklidir.</p>`; return; }
+
+            const last = typeExams[typeExams.length - 1];
+            const avg = typeExams.reduce((a,b) => a + b.total, 0) / typeExams.length;
+            const target = currentChartType === 'TYT' ? goals.tyt : goals.ayt;
+            const diff = target - avg;
+
+            // En kötü dersi bul
+            let worstSub = config[currentChartType][0];
+            let minRatio = 1;
+            config[currentChartType].forEach(s => {
+                const ratio = last.scores[s.id] / s.max;
+                if(ratio < minRatio) { minRatio = ratio; worstSub = s; }
+            });
+
+            div.innerHTML = `
+                <div class="p-4 bg-white/5 rounded-xl space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] font-bold text-slate-500 uppercase">HEDEFE MESAFE</span>
+                        <span class="text-xs font-black ${diff > 0 ? 'text-amber-400' : 'text-green-400'}">${diff > 0 ? diff.toFixed(1) + ' Net Kaldı' : 'Hedefe Ulaşıldı!'}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] font-bold text-slate-500 uppercase">ZAYIF HALKA</span>
+                        <span class="text-xs font-black text-red-400">${worstSub.name.toUpperCase()} (%${(minRatio*100).toFixed(0)})</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-tight border-t border-white/5 pt-3">
+                        Son denemede <span class="text-white">${worstSub.name}</span> dersinde %${(minRatio*100).toFixed(0)} başarı gösterdin. Ortalamanı yükseltmek için bu alana odaklanmalısın.
+                    </p>
+                </div>
+            `;
+        }
+
+        function updateCountdown() {
+            const target = new Date("June 20, 2026").getTime();
+            const days = Math.ceil((target - new Date().getTime()) / (1000 * 60 * 60 * 24));
+            document.getElementById('days-left').innerText = days > 0 ? days + " GÜN" : "BAŞARILAR!";
+        }
+
+        window.onload = () => { updateCountdown(); switchPage('home'); };
+    </script>
+</body>
+</html>
